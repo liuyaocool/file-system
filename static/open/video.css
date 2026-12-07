@@ -1,0 +1,246 @@
+@font-face {
+  font-family: "icon";
+  src: url('video.woff2') format('woff2'),
+       url('video.woff') format('woff'),
+       url('video.ttf') format('truetype');
+}
+
+.icon {
+  font-family: "icon" !important;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-full-2:before {
+  content: "\ec13";
+}
+
+.icon-full-1:before {
+  content: "\e878";
+}
+
+.icon-a-quanping:before {
+  content: "\e604";
+}
+
+.icon-quanping2:before {
+  content: "\e609";
+}
+
+.icon-listt:before {
+  content: "\e601";
+}
+
+.icon-liebiao1:before {
+  content: "\e66f";
+}
+
+.icon-list-2:before {
+  content: "\e646";
+}
+
+.icon-list-1:before {
+  content: "\e6b5";
+}
+
+.icon-liebiao7:before {
+  content: "\e625";
+}
+
+.icon-line-102:before {
+  content: "\e768";
+}
+
+.icon-next-2:before {
+  content: "\e8e3";
+}
+
+.icon-play1:before {
+  content: "\e600";
+}
+
+.icon-play2:before {
+  content: "\e667";
+}
+
+.icon-play-1:before {
+  content: "\e60f";
+}
+
+.icon-play-2:before {
+  content: "\e623";
+}
+
+.icon-prev-2:before {
+  content: "\e642";
+}
+
+.icon-loop-2:before {
+  content: "\e77a";
+}
+
+.icon-fanyika-xunhuanbofang:before {
+  content: "\e63a";
+}
+
+.icon-r90-1:before {
+  content: "\e765";
+}
+
+.icon-loop2:before {
+  content: "\e6cc";
+}
+
+.icon-loop-1:before {
+  content: "\e668";
+}
+
+.icon-r90-2:before {
+  content: "\e763";
+}
+
+.icon-prev-1:before {
+  content: "\e757";
+}
+
+.icon-next-1:before {
+  content: "\e764";
+}
+
+
+html, body, #app {
+    height: 100%;
+    overflow: hidden;
+    margin: 0;
+}
+video {
+    object-fit: contain;
+    background-color: #181a1b;
+}
+.time {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 7vw;
+    color: #fffdfdba;
+}
+.r0 {
+    width: 100%;
+    height: 100%;
+}
+.r90 {
+    width: 100vh;
+    height: 100vw;
+    position: fixed;
+    left: calc(100vw / 2 - 100vh / 2);
+    top: calc(100vh / 2 - 100vw / 2);
+}
+#msg {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    max-height: 200px;
+    overflow: auto;
+    z-index: 9;
+    color: white;
+    font-size: 10px;
+    width: 100%;
+}
+.inline {
+    white-space: nowrap;    /* 强制一行显示 */
+    overflow: hidden;       /* 溢出内容隐藏 */
+    text-overflow: ellipsis; /* 超出显示省略号 */
+}
+#file_name {
+    width: 100%;
+    font-size: 10px;
+    font-weight: bold;
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
+    z-index: 11;
+    color: white;
+    padding-top: 70px;
+    white-space: nowrap;
+    overflow: hidden;
+/*    text-overflow: ellipsis;*/
+}
+#file_name:hover {
+/*            background-color: #ff83000d;*/
+}
+#file_name > span {
+    padding: 1px 2px;
+}
+#progress {
+    --bg-color: #ff83008c;
+    position: absolute;
+    bottom: 0;
+    height: 3px;
+    width: var(--bg-per);
+    background-color: var(--bg-color);
+    /* background: linear-gradient(to right, 
+            var(--bg-color) 0%, 
+            var(--bg-color) var(--bg-per), 
+            transparent var(--bg-per), 
+            transparent 100%); */
+}
+body:hover .controls {
+/*    display: block;*/
+}
+.controls {
+    position: absolute;
+    z-index: 12;
+    right: 5px;
+/*    top: 5px;*/
+    bottom: 12px;
+    background-color: #0003;
+    padding: 5px;
+}
+.controls * {
+    font-size: 30px;
+    margin: 0px 6px;
+/*    border: solid 1px #c3c3c3;*/
+    color: white;
+}
+/* 禁用默认触摸手势 */
+.distouch, .distouch *{
+    touch-action: none;
+}
+.list {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: fit-content;
+    max-height: 100%;
+    color: #dfdcdc;
+    font-size: 14px;
+    line-height: 18px;
+    overflow: auto;
+    bottom: 20px;
+}
+/* WebKit 浏览器（Chrome, Safari, Edge） */
+.list::-webkit-scrollbar {
+    display: none;  /* 隐藏滚动条 */
+}
+.list > div {
+    background-color: #0006;
+    backdrop-filter: blur(16px);
+    padding: 2px 5px;
+    cursor: pointer;
+    border: 1px solid #00000000;
+    margin: 5px 0 0 3px;
+    border-radius: 5px;
+    transition: all 0.1s cubic-bezier(.45,.45,1,1.89);
+/*            transform-origin: left center;*/
+    width: 300px;
+}
+.list > div:hover {
+    width: 315px;
+/*            transform: scaleX(1.08);*/
+/*            border: 1px solid #dfdcdc;*/
+}
+.list-sel {
+    color: #f6f33e;
+}

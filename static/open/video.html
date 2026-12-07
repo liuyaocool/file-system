@@ -3,148 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="initial-scale=1">
-    <title>OPEN FILE</title>
-    <style>
-        html, body, #app {
-            height: 100%;
-            overflow: hidden;
-            margin: 0;
-        }
-        video {
-            object-fit: contain;
-            background-color: #181a1b;
-        }
-        .time {
-            position: fixed;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 7vw;
-            color: #fffdfdba;
-        }
-        .r0 {
-            width: 100%;
-            height: 100%;
-        }
-        .r90 {
-            width: 100vh;
-            height: 100vw;
-            position: fixed;
-            left: calc(100vw / 2 - 100vh / 2);
-            top: calc(100vh / 2 - 100vw / 2);
-        }
-        #msg {
-            position: absolute;
-            top: 0px;
-            left: 0px;
-            max-height: 200px;
-            overflow: auto;
-            z-index: 9;
-            color: white;
-            font-size: 10px;
-            width: 100%;
-        }
-        .inline {
-            white-space: nowrap;    /* 强制一行显示 */
-            overflow: hidden;       /* 溢出内容隐藏 */
-            text-overflow: ellipsis; /* 超出显示省略号 */
-        }
-        #file_name {
-            width: 100%;
-            font-size: 10px;
-            font-weight: bold;
-            position: absolute;
-            bottom: 0px;
-            left: 0px;
-            z-index: 11;
-            color: white;
-            padding-top: 50px;
-        }
-        #file_name:hover {
-/*            background-color: #ff83000d;*/
-        }
-        #progress {
-            --bg-color: #ff8300;
-            height: 3px;
-            width: var(--bg-per);
-            background-color: var(--bg-color);
-            /* background: linear-gradient(to right, 
-                    var(--bg-color) 0%, 
-                    var(--bg-color) var(--bg-per), 
-                    transparent var(--bg-per), 
-                    transparent 100%); */
-        }
-        body:hover .controls {
-            opacity: 1;
-        }
-        .controls {
-            position: absolute;
-            z-index: 12;
-            right: 5px;
-            top: 5px;
-            opacity: 0;
-        }
-        .controls * {
-            font-size: 20px;
-            line-height: 19px;
-            padding: 1px;
-            border: solid 1px #c3c3c3;
-            margin-left: 5px;
-        }
-        /* 禁用默认触摸手势 */
-        .distouch, .distouch *{
-            touch-action: none;
-        }
-        .list {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: fit-content;
-            max-height: 100%;
-            color: #dfdcdc;
-            font-size: 14px;
-            line-height: 18px;
-            overflow: auto;
-        }
-        /* WebKit 浏览器（Chrome, Safari, Edge） */
-        .list::-webkit-scrollbar {
-            display: none;  /* 隐藏滚动条 */
-        }
-        .list > div {
-            background-color: #0006;
-            backdrop-filter: blur(16px);
-            padding: 2px 5px;
-            cursor: pointer;
-            border: 1px solid #00000000;
-            margin: 5px 0 0 3px;
-            border-radius: 5px;
-            transition: all 0.1s cubic-bezier(.45,.45,1,1.89);
-/*            transform-origin: left center;*/
-            width: 300px;
-        }
-        .list > div:hover {
-            width: 315px;
-/*            transform: scaleX(1.08);*/
-/*            border: 1px solid #dfdcdc;*/
-        }
-        .list-sel {
-            color: #f6f33e;
-        }
-    </style>
+    <title>VIDEO</title>
+    <link rel="stylesheet" type="text/css" href="video.css?1">
 </head>
 <body><div id="app">
     <video id="vdo" :class="videoClass" :style="{rotate: videoRotate+'deg'}">
         <source type="video/mp4" :src="source">
     </video>
-    <div class="controls">
-        <button type="button" @click="showList = !showList">三</button>
-        <button type="button" @click="prevVideo">《</button>
-        <button type="button" @click="nextVideo">》</button>
-        <button type="button" onclick="loop()"
-            :style="{backgroundColor: videoLoop ? '#00ff51' : ''}">loop</button>
-        <button type="button" onclick="rotate()">{{videoRotate}}°</button>
-        <button type="button" onclick="fullScreen()">⛶</button>
-    </div>
+    
     <div v-show="showList" class="list">
         <div v-for="(row, i) in videoList" :class="i == videoIdx ? 'list-sel' : ''" @click="openVideo(i)">
             <img src="">{{row}}
@@ -152,7 +18,19 @@
     </div>
     <div class="time" v-show="mouseType == 'progress'">{{timeCur}}</div>
     <span id="msg"></span>
+    <div class="controls" v-show="showControl">
+        <span @click="showList = !showList" class="icon icon-list-2"></span>
+        <span @click="prevVideo" class="icon icon-prev-2"></span>
+        <span @click="nextVideo" class="icon icon-next-2"></span>
+        <span onclick="loop()" class="icon icon-loop-2"
+            :style="{color: videoLoop ? '#00ff51' : ''}"></span>
+        <span onclick="rotate()" class="icon icon-r90-2"></span>
+        <!-- ⛶ -->
+        <span onclick="fullScreen()" class="icon icon-full-2"></span>
+    </div>
     <div id="file_name" style="--bg-per:0%">
+        <span v-show="videoLoop" class="icon icon-loop-2"></span>
+        <span>{{videoRotate}}°</span>
         {{timeCur}}/{{timeTotal}} {{title}}
         <div id="progress"></div>
     </div>
@@ -180,6 +58,7 @@
         ,FOLDER_PATH = FILE_PATH.substring(0, FILE_PATH.lastIndexOf('/'))
         ,FILE_NAME = FILE_PATH.substring(FOLDER_PATH.length + 1)
         ,SLIDE_PX = 10 // 滑动多少px触发事件
+        ,TIME_HIDE_CONTROL = 3000 // 隐藏控制按钮的超时毫秒数
         ;
     document.title = FILE_NAME;
     let isTouchEv = true
@@ -191,6 +70,7 @@
         // 快进秒数 = 滑动像素数 x progressPerPxRatio
         ,progressPerPxRatio = 2
         // ,progressStartPx = 0 // 操作进度 事件触发时的偏移px
+        ,optTime = Date.now() // 当前操作时间
         ;
     const vm = Vue.createApp({
         data() {
@@ -215,6 +95,7 @@
                 videoList: sendData,
                 videoIdx: sendData.indexOf(FILE_NAME),
                 showList: false,
+                showControl: true,
             }
         },
         watch: {
@@ -255,6 +136,11 @@
         progress.style.setProperty('--bg-per', `${per}%`);
         vm.timeCur = formatTime(vdo.currentTime);
         vm.currentTime = vdo.currentTime;
+        if (Date.now() - optTime > TIME_HIDE_CONTROL) {
+            vm.showControl = false;
+            vm.showList = false;
+        }
+        // showMsg(`${vm.showControl} ${Date.now()}`);
     });
 
     file_name.addEventListener('click', e => {
@@ -406,13 +292,13 @@
         vdo.addEventListener('contextmenu', e => e.preventDefault());
     // }
 
-    vdo.addEventListener('touchstart', e => doMouseEvent(mouseStart, e, e.touches[0]) );
-    vdo.addEventListener('touchmove', e => doMouseEvent(mouseMove, e, e.touches[0]) );
-    vdo.addEventListener('touchend', e => doMouseEvent(mouseEnd, e, e.touches[0]) );
+    vdo.addEventListener('touchstart', e => doTouchEvent(mouseStart, e) );
+    vdo.addEventListener('touchmove', e => doTouchEvent(mouseMove, e) );
+    vdo.addEventListener('touchend', e => doTouchEvent(mouseEnd, e) );
 
-    vdo.addEventListener('mousedown', e => doMouseEvent(mouseStart, e, e) );
-    vdo.addEventListener('mousemove', e => doMouseEvent(mouseMove, e, e) );
-    vdo.addEventListener('mouseup', e => doMouseEvent(mouseEnd, e, e) );
+    vdo.addEventListener('mousedown', e => doMouseEvent(mouseStart, e) );
+    vdo.addEventListener('mousemove', e => doMouseEvent(mouseMove, e) );
+    vdo.addEventListener('mouseup', e => doMouseEvent(mouseEnd, e) );
 
     // 虽然 触摸屏+鼠标能统一 但是会受浏览器原生触摸事件影响
     // vdo.addEventListener('pointerdown', e => mouseStart(e, e));
@@ -426,10 +312,25 @@
         // e.preventDefault();
     });
 
-    function doMouseEvent(func, e, p) {
+    function upOptTime(e) {
+        optTime = Date.now();
+        vm.showControl = true;
+        // showMsg(`${e.type}: ${optTime}`);
+    }
+    document.addEventListener('click', upOptTime);
+
+    function doTouchEvent(func, e) {
         // showMsg(`${e.type}: t-${e.touches ? e.touches.length : 0} b-${e.buttons} (${p ? p.clientX.toFixed() : ''}, ${p ? p.clientY.toFixed() : ''})`);
         e.preventDefault(); // 关键！阻止后续鼠标事件
-        func(e, p);
+        func(e, e.touches[0]);
+        upOptTime(e);
+    }
+    function doMouseEvent(func, e) {
+        let butmap = {0: '左键', 1: '中键', 2: '右键'}
+        if(e.button != 0) return;
+        e.preventDefault(); // 关键！阻止后续鼠标事件
+        func(e, e);
+        upOptTime(e);
     }
     function showMsg(msg) {
         let msgd = document.getElementById('msg');
